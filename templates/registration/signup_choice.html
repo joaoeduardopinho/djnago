@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="text-center mb-5">
+                <h1 class="display-4">Bem-vindo ao Sistema</h1>
+                <p class="lead text-muted">Escolha qual tipo de conta deseja criar</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Card Cliente -->
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm border-0 hover-card">
+                        <div class="card-body text-center p-5">
+                            <div class="mb-4">
+                                <i class="fas fa-user fa-4x text-primary"></i>
+                            </div>
+                            <h3 class="card-title mb-3">Sou Cliente</h3>
+                            <p class="card-text text-muted mb-4">
+                                Procurando uma oficina para resolver problemas com seu veículo? 
+                                Crie uma conta como cliente e encontre as melhores oficinas.
+                            </p>
+                            <a href="{% url 'signup_cliente' %}" class="btn btn-primary btn-lg w-100">
+                                Cadastrar como Cliente
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Oficina -->
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm border-0 hover-card">
+                        <div class="card-body text-center p-5">
+                            <div class="mb-4">
+                                <i class="fas fa-tools fa-4x text-success"></i>
+                            </div>
+                            <h3 class="card-title mb-3">Tenho uma Oficina</h3>
+                            <p class="card-text text-muted mb-4">
+                                É proprietário de uma oficina? Crie uma conta como oficina 
+                                e conecte-se com clientes que precisam de seus serviços.
+                            </p>
+                            <a href="{% url 'signup_oficina' %}" class="btn btn-success btn-lg w-100">
+                                Cadastrar Oficina
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-12 text-center">
+                    <p class="text-muted">
+                        Já tem uma conta? <a href="{% url 'login' %}" class="fw-bold">Entre aqui</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .display-4 {
+        font-weight: bold;
+        color: #333;
+    }
+</style>
+{% endblock %}

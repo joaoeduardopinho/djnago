@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="display-6">
+        <i class="fas fa-wrench me-2"></i>Painel da Oficina
+    </h1>
+    <p class="text-muted">Gerencie seus chamados e atualize o status dos serviços</p>
+</div>
+
+<!-- Estatísticas Rápidas -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card text-center shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="text-danger fw-bold">{{ problemas_abertos|length }}</h3>
+                <p class="text-muted mb-0">Chamados Disponíveis</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="text-warning fw-bold">{{ meus_andamento_count }}</h3>
+                <p class="text-muted mb-0">Em Andamento</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="text-success fw-bold">{{ meus_concluidos_count }}</h3>
+                <p class="text-muted mb-0">Concluídos</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Disponíveis para Pegar -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-inbox me-2"></i>Chamados Disponíveis ({{ problemas_abertos|length }})
+                </h5>
+            </div>
+            <div class="card-body p-3">
+                {% if problemas_abertos %}
+                    <div class="available-list">
+                        {% for problema in problemas_abertos %}
+                            <div class="card mb-3 border-start border-4 border-danger hover-card">
+                                <div class="card-body p-3">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h6 class="card-title mb-1">
+                                                <i class="fas fa-car me-2 text-muted"></i>
+                                                <strong>{{ problema.modelo_carro }}</strong>
+                                            </h6>
+                                            <h6 class="card-subtitle mb-2">{{ problema.titulo }}</h6>
+                                        </div>
+                                    </div>
+
+                                    <p class="card-text text-muted small mb-2">
+                                        <i class="fas fa-user me-1"></i>
+                                        <strong>Cliente:</strong> {{ problema.cliente.get_full_name|default:problema.cliente.username }}
+                                    </p>
+
+                                    <p class="card-text text-muted small mb-2">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ problema.data_criacao|date:"d/m/Y \à\s H:i" }}
+                                    </p>
+
+                                    {% if problema.imagem %}
+                                        <div class="mb-3">
+                                            <img src="{{ problema.imagem.url }}" alt="{{ problema.titulo }}" class="img-fluid rounded" style="max-height: 100px; object-fit: cover; width: 100%;">
+                                        </div>
+                                    {% endif %}
+
+                                    <p class="card-text small mb-3">
+                                        <strong>Descrição:</strong><br>
+                                        <span class="text-muted">{{ problema.descricao|truncatewords:20 }}</span>
+                                    </p>
+
+                                    <a href="{% url 'ver_problema' problema.pk %}" class="btn btn-primary btn-sm w-100">
+                                        <i class="fas fa-eye me-1"></i>Ver Detalhes
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info border-0 mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Nenhum chamado disponível no momento.</strong>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Meus Serviços -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-tasks me-2"></i>Meus Serviços ({{ meus_servicos|length }})
+                </h5>
+            </div>
+            <div class="card-body p-3">
+                {% if selecionados and selecionados|length > 0 %}
+                    <div class="services-list">
+                        <div class="mb-3">
+                            <h6 class="text-muted mb-2">
+                                <i class="fas fa-filter me-2"></i>
+                                <span class="badge bg-warning text-dark">Em Andamento ({{ meus_andamento_count }})</span>
+                                <span class="badge bg-success ms-2">Concluídos ({{ meus_concluidos_count }})</span>
+                            </h6>
+                        </div>
+
+                        <!-- Em Andamento -->
+                        {% for servico in selecionados %}
+                            {% if servico.status == 'ANDAMENTO' %}
+                                <div class="card mb-2 border-start border-4 border-warning hover-card">
+                                    <div class="card-body p-3">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                <h6 class="card-title mb-1">
+                                                    <i class="fas fa-car me-2 text-muted"></i>
+                                                    <strong>{{ servico.modelo_carro }}</strong>
+                                                </h6>
+                                                <h6 class="card-subtitle mb-2">{{ servico.titulo }}</h6>
+                                                <p class="card-text text-muted small mb-1">
+                                                    <i class="fas fa-user me-1"></i>
+                                                    {{ servico.cliente.get_full_name|default:servico.cliente.username }}
+                                                </p>
+                                                <p class="card-text text-muted small mb-2">
+                                                    <i class="fas fa-calendar me-1"></i>
+                                                    {{ servico.data_criacao|date:"d/m/Y" }}
+                                                </p>
+                                            </div>
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-spinner me-1"></i>
+                                                {{ servico.get_status_display }}
+                                            </span>
+                                        </div>
+
+                                        <div class="mt-3 pt-2 border-top">
+                                            <a href="{% url 'concluir_servico' servico.pk %}" class="btn btn-success btn-sm w-100">
+                                                <i class="fas fa-check-circle me-1"></i>Marcar como Concluído
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                        <!-- Concluídos -->
+                        {% for servico in selecionados %}
+                            {% if servico.status == 'CONCLUIDO' %}
+                                <div class="card mb-2 border-start border-4 border-success hover-card">
+                                    <div class="card-body p-3">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                <h6 class="card-title mb-1">
+                                                    <i class="fas fa-car me-2 text-muted"></i>
+                                                    <strong>{{ servico.modelo_carro }}</strong>
+                                                </h6>
+                                                <h6 class="card-subtitle mb-2">{{ servico.titulo }}</h6>
+                                                <p class="card-text text-muted small mb-1">
+                                                    <i class="fas fa-user me-1"></i>
+                                                    {{ servico.cliente.get_full_name|default:servico.cliente.username }}
+                                                </p>
+                                                <p class="card-text text-muted small mb-2">
+                                                    <i class="fas fa-calendar me-1"></i>
+                                                    {{ servico.data_criacao|date:"d/m/Y" }}
+                                                </p>
+                                            </div>
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle me-1"></i>
+                                                {{ servico.get_status_display }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info border-0 mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Você não tem serviços ativas.</strong> Aceite um chamado para começar!
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+    }
+
+    .hover-card {
+        transition: all 0.3s ease;
+    }
+
+    .hover-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .available-list,
+    .services-list {
+        max-height: 700px;
+        overflow-y: auto;
+    }
+
+    .available-list::-webkit-scrollbar,
+    .services-list::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .available-list::-webkit-scrollbar-track,
+    .services-list::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+
+    .available-list::-webkit-scrollbar-thumb,
+    .services-list::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 3px;
+    }
+
+    .available-list::-webkit-scrollbar-thumb:hover,
+    .services-list::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+</style>
+{% endblock %}

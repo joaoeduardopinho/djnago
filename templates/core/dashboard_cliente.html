@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="display-6">
+        <i class="fas fa-tools me-2"></i>Painel do Cliente
+    </h1>
+    <p class="text-muted">Gerencie seus problemas e comunique-se com as oficinas</p>
+</div>
+
+<!-- Estatísticas Rápidas -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card text-center shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="text-danger fw-bold">{{ problemas|length }}</h3>
+                <p class="text-muted mb-0">Total de Chamados</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="text-danger fw-bold">{{ abertos_count }}</h3>
+                <p class="text-muted mb-0">Em Aberto</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="text-warning fw-bold">{{ andamento_count }}</h3>
+                <p class="text-muted mb-0">Em Andamento</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="text-success fw-bold">{{ concluidos_count }}</h3>
+                <p class="text-muted mb-0">Concluídos</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Formulário de Novo Problema -->
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-plus-circle me-2"></i>Novo Problema
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">{{ field.label }}</label>
+                            
+                            {% if field.field.widget.input_type == 'file' %}
+                                <div class="input-group">
+                                    {{ field }}
+                                </div>
+                                <small class="form-text text-muted d-block mt-1">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Formatos: JPG, PNG, GIF (Máx: 5MB)
+                                </small>
+                            {% else %}
+                                {{ field }}
+                            {% endif %}
+                            
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in field.errors %}
+                                        <div><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+                        <i class="fas fa-save me-2"></i>Registrar Problema
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Problemas -->
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="mb-0">
+                <i class="fas fa-list me-2"></i>Meus Chamados ({{ problemas.count }})
+            </h5>
+        </div>
+        
+        {% if problemas %}
+            <div class="problem-list">
+                {% for problema in problemas %}
+                    <div class="card mb-3 border-start border-4 {% if problema.status == 'CONCLUIDO' %}border-success{% elif problema.status == 'ANDAMENTO' %}border-warning{% else %}border-danger{% endif %} shadow-sm hover-card">
+                        <div class="card-body">
+                            <!-- Cabeçalho do Problema -->
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="flex-grow-1">
+                                    <h6 class="card-title mb-1">
+                                        <i class="fas fa-car me-2 text-muted"></i>
+                                        <strong>{{ problema.modelo_carro }}</strong>
+                                    </h6>
+                                    <h5 class="card-title mb-1">{{ problema.titulo }}</h5>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ problema.data_criacao|date:"d/m/Y \à\s H:i" }}
+                                    </small>
+                                </div>
+                                <span class="badge {% if problema.status == 'ABERTO' %}bg-danger{% elif problema.status == 'ANDAMENTO' %}bg-warning text-dark{% else %}bg-success{% endif %} fs-6">
+                                    <i class="fas fa-{% if problema.status == 'ABERTO' %}exclamation-circle{% elif problema.status == 'ANDAMENTO' %}spinner{% else %}check-circle{% endif %} me-1"></i>
+                                    {{ problema.get_status_display }}
+                                </span>
+                            </div>
+
+                            <div class="row">
+                                <!-- Imagem -->
+                                {% if problema.imagem %}
+                                    <div class="col-md-4 mb-3 mb-md-0">
+                                        <img src="{{ problema.imagem.url }}" alt="{{ problema.titulo }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover; width: 100%;">
+                                    </div>
+                                    <div class="col-md-8">
+                                {% else %}
+                                    <div class="col-12">
+                                {% endif %}
+                                        <!-- Descrição -->
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block mb-1">
+                                                <strong>Descrição:</strong>
+                                            </small>
+                                            <p class="mb-0 text-muted" style="font-size: 0.9rem;">
+                                                {{ problema.descricao|truncatewords:25 }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                {% if problema.imagem %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Seção de Oficina -->
+                            <div class="mt-3 pt-3 border-top">
+                                {% if problema.oficina %}
+                                    <div class="alert alert-success py-2 px-3 mb-0 small" role="alert">
+                                        <div class="d-flex align-items-center">
+                                            <div>
+                                                <i class="fas fa-check-circle me-2" style="color: #28a745;"></i>
+                                                <strong>Oficina Interessada:</strong>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 ms-4">
+                                            <div class="badge bg-light text-dark py-2 px-3 w-100 text-start">
+                                                <i class="fas fa-building me-2"></i>
+                                                <span class="fw-bold">{{ problema.oficina.get_full_name|default:problema.oficina.username }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-warning py-2 px-3 mb-0 small" role="alert">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-clock me-2"></i>
+                                            <span><strong>Nenhuma oficina interessada ainda.</strong> Aguarde contato das oficinas parceiras.</span>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info border-0 shadow-sm">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-info-circle me-3" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <strong>Nenhum problema registrado.</strong>
+                        <p class="mb-0 mt-2">Preencha o formulário ao lado para registrar seu primeiro problema!</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .bg-gradient {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    }
+
+    .hover-card {
+        transition: all 0.3s ease;
+    }
+
+    .hover-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.18) !important;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .problem-list {
+        max-height: 1200px;
+        overflow-y: auto;
+    }
+
+    /* Scrollbar customizado */
+    .problem-list::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .problem-list::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+
+    .problem-list::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 3px;
+    }
+
+    .problem-list::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+</style>
+{% endblock %}
+
